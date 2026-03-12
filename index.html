@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Saya - Tabungan AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Header AI */
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: linear-gradient(45deg, #0a0f1e, #1a1f2e);
+            border-radius: 20px;
+            border: 1px solid #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .robot-icon {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #00ff88, #00ccff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        .ai-info {
+            flex: 1;
+        }
+
+        .ai-info h2 {
+            color: #00ff88;
+            font-size: 18px;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .ai-info p {
+            color: #fff;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Tombol Navigasi */
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 5px;
+            background: rgba(10, 15, 30, 0.5);
+            border-radius: 50px;
+            border: 1px solid #00ff88;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            color: #0a0f1e;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .nav-btn i {
+            font-size: 20px;
+        }
+
+        .nav-btn:not(.active):hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Container Halaman */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== HALAMAN TABUNGAN ========== */
+        .total-card {
+            background: linear-gradient(135deg, #0a0f1e, #1a1f2e);
+            padding: 25px;
+            border-radius: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #00ff88;
+            text-align: center;
+        }
+
+        .total-label {
+            color: #00ff88;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            color: #fff;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .total-desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+        }
+
+        /* Target Progress */
+        .target-section {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .target-header {
+            display: flex;
+            justify-content: space-between;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .target-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 15px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0a0f1e;
+        }
+
+        .target-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .target-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .target-input input:focus {
+            border-color: #00ff88;
+            outline: none;
+        }
+
+        .target-input button {
+            padding: 12px 20px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .target-input button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        /* Quick Add */
+        .quick-add {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .quick-add input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+        }
+
+        .quick-add button {
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .quick-add button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        /* ========== HALAMAN CATATAN ========== */
+        .category-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            border-left: 3px solid #00ff88;
+        }
+
+        .stat-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .stat-label-small {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .stat-value-small {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0a0f1e;
+            margin-top: 5px;
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .cat-btn.active {
+            background: #00ff88;
+            border-color: #00ff88;
+            color: #0a0f1e;
+        }
+
+        .cat-btn:hover {
+            border-color: #00ff88;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            border-color: #00ff88;
+            outline: none;
+        }
+
+        .sort-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #00ff88;
+            outline: none;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .btn-save:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        /* Notes List */
+        .notes-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .note-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .note-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .note-category {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .category-makanan { background: #ff6b6b; }
+        .category-transport { background: #4ecdc4; }
+        .category-belajar { background: #45b7d1; }
+        .category-hiburan { background: #96ceb4; }
+        .category-tabungan { background: #00ff88; color: #0a0f1e; }
+        .category-lainnya { background: #95a5a6; }
+
+        .note-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+            padding-right: 80px;
+        }
+
+        .note-amount {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .note-desc {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .note-date {
+            color: #999;
+            font-size: 10px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 5px 12px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff6b81;
+            transform: scale(1.05);
+        }
+
+        /* AI Insight */
+        .ai-insight {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #00ff88;
+            font-size: 13px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-insight i {
+            font-size: 20px;
+        }
+
+        /* Header info */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .header-info h3 {
+            color: #333;
+        }
+
+        .badge {
+            background: #00ff88;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #0a0f1e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header AI (tetap) -->
+        <div class="ai-header">
+            <div class="robot-icon">🤖</div>
+            <div class="ai-info">
+                <h2>AI FINANCE ASSISTANT</h2>
+                <p>By: Asya ✨</p>
+                <div class="ai-status">
+                    <div class="status-dot"></div>
+                    <span style="color: #00ff88; font-size: 11px;">ONLINE · Siap membantu</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tombol Navigasi (klik pindah halaman) -->
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="switchPage('tabungan')">
+                <i>💰</i> TABUNGAN
+            </button>
+            <button class="nav-btn" onclick="switchPage('catatan')">
+                <i>📝</i> CATATAN
+            </button>
+        </div>
+
+        <!-- HALAMAN TABUNGAN -->
+        <div id="pageTabungan" class="page active">
+            <!-- Total Tabungan -->
+            <div class="total-card">
+                <div class="total-label">TOTAL TABUNGAN</div>
+                <div class="total-amount" id="totalAmount">Rp 0</div>
+                <div class="total-desc">Update real-time · AI tracking</div>
+            </div>
+
+            <!-- Target Tabungan -->
+            <div class="target-section">
+                <div class="target-header">
+                    <span>🎯 TARGET SAYA</span>
+                    <span id="targetPercentage">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="target-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Terkumpul</div>
+                        <div class="stat-value" id="currentSavings">Rp 0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Target</div>
+                        <div class="stat-value" id="targetAmount">Rp 0</div>
+                    </div>
+                </div>
+                <div class="target-input">
+                    <input type="number" id="targetInput" placeholder="Masukkan target tabungan" min="0">
+                    <button onclick="setTarget()">Set</button>
+                </div>
+            </div>
+
+            <!-- Quick Add Tabungan -->
+            <h4 style="margin-bottom: 10px; color: #333;">➕ TAMBAH CEPAT</h4>
+            <div class="quick-add">
+                <input type="number" id="quickAmount" placeholder="Jumlah tabungan" min="0">
+                <button onclick="quickAdd()">Tambah</button>
+            </div>
+
+            <!-- AI Insight Tabungan -->
+            <div class="ai-insight" id="savingsInsight">
+                <i>🤖</i>
+                <span>Atur target tabungan untuk melihat progress!</span>
+            </div>
+        </div>
+
+        <!-- HALAMAN CATATAN -->
+        <div id="pageCatatan" class="page">
+            <!-- Statistik Kategori -->
+            <div class="category-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">🍜</div>
+                    <div class="stat-label-small">Makanan</div>
+                    <div class="stat-value-small" id="foodCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-label-small">Transport</div>
+                    <div class="stat-value-small" id="transportCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-label-small">Belajar</div>
+                    <div class="stat-value-small" id="studyCount">0</div>
+                </div>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div class="category-filter">
+                <button class="cat-btn active" onclick="filterNotes('semua')">Semua</button>
+                <button class="cat-btn" onclick="filterNotes('makanan')">🍜 Makanan</button>
+                <button class="cat-btn" onclick="filterNotes('transport')">🚗 Transport</button>
+                <button class="cat-btn" onclick="filterNotes('belajar')">📚 Belajar</button>
+                <button class="cat-btn" onclick="filterNotes('hiburan')">🎮 Hiburan</button>
+                <button class="cat-btn" onclick="filterNotes('tabungan')">💰 Tabungan</button>
+            </div>
+
+            <!-- Search -->
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 Cari catatan..." onkeyup="searchNotes()">
+
+            <!-- Sort -->
+            <select class="sort-select" id="sortSelect" onchange="sortNotes()">
+                <option value="terbaru">📅 Terbaru</option>
+                <option value="terlama">📅 Terlama</option>
+                <option value="terbesar">💰 Nominal Terbesar</option>
+                <option value="terkecil">💰 Nominal Terkecil</option>
+            </select>
+
+            <!-- Form Tambah Catatan -->
+            <div class="form-group">
+                <input type="text" id="noteTitle" placeholder="Judul catatan">
+                <input type="number" id="noteAmount" placeholder="Jumlah">
+                <select id="noteCategory">
+                    <option value="makanan">🍜 Makanan</option>
+                    <option value="transport">🚗 Transport</option>
+                    <option value="belajar">📚 Belajar</option>
+                    <option value="hiburan">🎮 Hiburan</option>
+                    <option value="tabungan">💰 Tabungan</option>
+                    <option value="lainnya">📌 Lainnya</option>
+                </select>
+                <textarea id="noteDesc" placeholder="Deskripsi (opsional)" rows="2"></textarea>
+            </div>
+            <button class="btn-save" onclick="addNote()">💾 SIMPAN CATATAN</button>
+
+            <!-- Daftar Catatan -->
+            <div class="header-info">
+                <h4>📋 DAFTAR CATATAN</h4>
+                <span class="badge" id="noteCount">0</span>
+            </div>
+            <div class="notes-list" id="notesList"></div>
+
+            <!-- AI Insight Catatan -->
+            <div class="ai-insight" id="notesInsight">
+                <i>🤖</i>
+                <span>Tambahkan catatan untuk analisis keuangan!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let notes = JSON.parse(localStorage.getItem('notes')) || [];
+        let targetSavings = parseInt(localStorage.getItem('targetSavings')) || 0;
+        let currentFilter = 'semua';
+        let currentSearch = '';
+        let currentSort = 'terbaru';
+
+        // Fungsi pindah halaman (TABUNGAN / CATATAN)
+        function switchPage(page) {
+            // Update tombol
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (page === 'tabungan') {
+                event.target.classList.add('active');
+                document.getElementById('pageTabungan').classList.add('active');
+                document.getElementById('pageCatatan').classList.remove('active');
+                updateTarget(); // Refresh data tabungan
+            } else {
+                event.target.classList.add('active');
+                document.getElementById('pageCatatan').classList.add('active');
+                document.getElementById('pageTabungan').classList.remove('active');
+                displayNotes(); // Refresh data catatan
+            }
+        }
+
+        // Format Rupiah
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Hitung total tabungan
+        function getTotalSavings() {
+            return notes.reduce((sum, note) => sum + (note.amount || 0), 0);
+        }
+
+        // UPDATE TABUNGAN
+        function updateTarget() {
+            const total = getTotalSavings();
+            const percentage = targetSavings > 0 ? Math.min((total / targetSavings) * 100, 100) : 0;
+            
+            document.getElementById('totalAmount').textContent = formatRupiah(total);
+            document.getElementById('currentSavings').textContent = formatRupiah(total);
+            document.getElementById('targetAmount').textContent = targetSavings > 0 ? formatRupiah(targetSavings) : 'Belum ditentukan';
+            document.getElementById('targetPercentage').textContent = targetSavings > 0 ? percentage.toFixed(1) + '%' : '0%';
+            document.getElementById('progressFill').style.width = percentage + '%';
+
+            // AI Insight Tabungan
+            const insight = document.getElementById('savingsInsight');
+            if (targetSavings === 0) {
+                insight.innerHTML = '<i>🤖</i><span>Atur target tabungan untuk memantau progress!</span>';
+            } else if (percentage < 25) {
+                insight.innerHTML = '<i>🤖</i><span>Masih 0% menuju target. Yuk, tambah tabungan!</span>';
+            } else if (percentage < 50) {
+                insight.innerHTML = '<i>🤖</i><span>Sudah 25%! Semangat terus!</span>';
+            } else if (percentage < 75) {
+                insight.innerHTML = '<i>🤖</i><span>50% target tercapai! Pertahankan!</span>';
+            } else if (percentage < 100) {
+                insight.innerHTML = '<i>🤖</i><span>75%! Tinggal sedikit lagi!</span>';
+            } else {
+                insight.innerHTML = '<i>🤖</i><span>🎉 SELAMAT! Target tercapai!</span>';
+            }
+        }
+
+        // Set Target
+        function setTarget() {
+            const target = parseInt(document.getElementById('targetInput').value);
+            if (target > 0) {
+                targetSavings = target;
+                localStorage.setItem('targetSavings', target);
+                updateTarget();
+                document.getElementById('targetInput').value = '';
+                alert('✅ Target berhasil disimpan!');
+            } else {
+                alert('Masukkan target yang valid!');
+            }
+        }
+
+        // Quick Add Tabungan
+        function quickAdd() {
+            const amount = parseInt(document.getElementById('quickAmount').value);
+            if (amount > 0) {
+                const note = {
+                    title: 'Tabungan Cepat',
+                    amount: amount,
+                    description: 'Ditambahkan dari quick add',
+                    category: 'tabungan',
+                    date: new Date().toLocaleDateString('id-ID'),
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                };
+                notes.push(note);
+                saveAndUpdate();
+                document.getElementById('quickAmount').value = '';
+                alert('✅ Berhasil ditambahkan!');
+            } else {
+                alert('Masukkan jumlah yang valid!');
+            }
+        }
+
+        // UPDATE CATATAN
+        function updateCategoryStats() {
+            const categories = {
+                makanan: 0, transport: 0, belajar: 0, hiburan: 0, tabungan: 0, lainnya: 0
+            };
+
+            notes.forEach(note => {
+                const cat = note.category || 'lainnya';
+                if (categories[cat] !== undefined) categories[cat]++;
+            });
+
+            document.getElementById('foodCount').textContent = categories.makanan;
+            document.getElementById('transportCount').textContent = categories.transport;
+            document.getElementById('studyCount').textContent = categories.belajar;
+        }
+
+        // Filter Notes
+        function filterNotes(category) {
+            currentFilter = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            displayNotes();
+        }
+
+        // Search Notes
+        function searchNotes() {
+            currentSearch = document.getElementById('searchInput').value.toLowerCase();
+            displayNotes();
+        }
+
+        // Sort Notes
+        function sortNotes() {
+            currentSort = document.getElementById('sortSelect').value;
+            displayNotes();
+        }
+
+        // Get Processed Notes
+        function getProcessedNotes() {
+            let processed = [...notes];
+
+            if (currentFilter !== 'semua') {
+                processed = processed.filter(note => note.category === currentFilter);
+            }
+
+            if (currentSearch) {
+                processed = processed.filter(note => 
+                    note.title.toLowerCase().includes(currentSearch) ||
+                    (note.description || '').toLowerCase().includes(currentSearch)
+                );
+            }
+
+            processed.sort((a, b) => {
+                switch(currentSort) {
+                    case 'terbaru':
+                        return new Date(b.date.split('/').reverse().join('-')) - new Date(a.date.split('/').reverse().join('-'));
+                    case 'terlama':
+                        return new Date(a.date.split('/').reverse().join('-')) - new Date(b.date.split('/').reverse().join('-'));
+                    case 'terbesar':
+                        return b.amount - a.amount;
+                    case 'terkecil':
+                        return a.amount - b.amount;
+                    default:
+                        return 0;
+                }
+            });
+
+            return processed;
+        }
+
+        // Display Notes
+        function displayNotes() {
+            const processed = getProcessedNotes();
+            const notesList = document.getElementById('notesList');
+            
+            document.getElementById('noteCount').textContent = processed.length;
+
+            if (processed.length === 0) {
+                notesList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #999;">
+                        <div style="font-size: 50px; margin-bottom: 10px;">📭</div>
+                        <p>Belum ada catatan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notesList.innerHTML = processed.map((note, index) => {
+                const originalIndex = notes.findIndex(n => 
+                    n.title === note.title && 
+                    n.amount === note.amount && 
+                    n.date === note.date && 
+                    n.time === note.time
+                );
+                
+                return `
+                <div class="note-item" style="border-left-color: ${getCategoryColor(note.category)};">
+                    <div class="note-category category-${note.category || 'lainnya'}">
+                        ${getCategoryIcon(note.category)} ${note.category || 'Lainnya'}
+                    </div>
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-amount">${formatRupiah(note.amount)}</div>
+                    <div class="note-desc">${note.description || 'Tidak ada deskripsi'}</div>
+                    <div class="note-date">📅 ${note.date} ${note.time}</div>
+                    <button class="delete-btn" onclick="deleteNote(${originalIndex})">Hapus</button>
+                </div>
+            `}).join('');
+
+            // Update insight catatan
+            const insight = document.getElementById('notesInsight');
+            if (processed.length === 0) {
+                insight.innerHTML = '<i>🤖</i><span>Belum ada catatan. Mulai catat keuangan Anda!</span>';
+            } else {
+                const total = processed.reduce((sum, n) => sum + n.amount, 0);
+                insight.innerHTML = `<i>🤖</i><span>Dari ${processed.length} catatan, total Rp ${formatRupiah(total)}</span>`;
+            }
+        }
+
+        function getCategoryColor(category) {
+            const colors = {
+                makanan: '#ff6b6b',
+                transport: '#4ecdc4',
+                belajar: '#45b7d1',
+                hiburan: '#96ceb4',
+                tabungan: '#00ff88',
+                lainnya: '#95a5a6'
+            };
+            return colors[category] || colors.lainnya;
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                makanan: '🍜',
+                transport: '🚗',
+                belajar: '📚',
+                hiburan: '🎮',
+                tabungan: '💰',
+                lainnya: '📌'
+            };
+            return icons[category] || '📌';
+        }
+
+        // Add Note
+        function addNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const amount = parseInt(document.getElementById('noteAmount').value);
+            const category = document.getElementById('noteCategory').value;
+            const description = document.getElementById('noteDesc').value.trim();
+
+            if (!title) {
+                alert('Judul catatan harus diisi!');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                alert('Jumlah harus diisi dengan benar!');
+                return;
+            }
+
+            const note = {
+                title: title,
+                amount: amount,
+                category: category,
+                description: description,
+                date: new Date().toLocaleDateString('id-ID'),
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            notes.push(note);
+            saveAndUpdate();
+
+            // Reset form
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteAmount').value = '';
+            document.getElementById('noteDesc').value = '';
+            
+            alert('✅ Catatan berhasil disimpan!');
+        }
+
+        // Delete Note
+        function deleteNote(index) {
+            if (confirm('Hapus catatan ini?')) {
+                notes.splice(index, 1);
+                saveAndUpdate();
+            }
+        }
+
+        // Save and Update All
+        function saveAndUpdate() {
+            localStorage.setItem('notes', JSON.stringify(notes));
+            updateTarget();
+            updateCategoryStats();
+            displayNotes();
+        }
+
+        // Initialize
+        updateTarget();
+        updateCategoryStats();
+        displayNotes();
+    </script>
+</body>
+</html>
